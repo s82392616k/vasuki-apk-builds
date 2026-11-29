@@ -14,7 +14,7 @@ android {
     applicationId 'com.vasuki.myapp'
     minSdk 24
     targetSdk 34
-    versionCode 1795879708
+    versionCode 1795927404
     versionName '1.0'
   }
 }

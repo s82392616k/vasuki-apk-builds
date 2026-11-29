@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
   private static final boolean MIC = false;
   private static final boolean FILES = true;
   private static final boolean LOC = false;
-  private static final boolean NOTIF = false;
+  private static final boolean NOTIF = true;
 
   private WebView web;
   private ValueCallback<Uri[]> fileCb;
