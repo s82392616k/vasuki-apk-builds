@@ -1,548 +1,249 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>VASUKI DATA MANAGER</title>
-  <style>
-    :root{
-      --bg:#0b1729;
-      --panel: rgba(255,255,255,.06);
-      --panel2: rgba(255,255,255,.08);
-      --text:#eaf2ff;
-      --muted: rgba(234,242,255,.75);
-      --accent:#4aa3ff;
-      --accent2:#27d07e;
-      --warn:#ffb74a;
-      --danger:#ff5f6d;
-      --shadow: 0 14px 35px rgba(0,0,0,.35);
-      --radius: 16px;
-    }
-    *{ box-sizing:border-box; }
-    body{
-      margin:0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
-      background:
-        radial-gradient(900px 380px at 50% -80px, rgba(74,163,255,.35), transparent 60%),
-        radial-gradient(650px 300px at 10% 0%, rgba(39,208,126,.20), transparent 55%),
-        linear-gradient(180deg, #071021 0%, #09172a 40%, #071021 100%);
-      color:var(--text);
-      min-height:100dvh;
-      padding: 14px 14px 28px;
-      display:flex;
-      justify-content:center;
-    }
-    .app{
-      width: 100%;
-      max-width: 720px;
-      display:flex;
-      flex-direction:column;
-      gap: 10px;
-    }
-    .header{
-      background: linear-gradient(180deg, rgba(74,163,255,.18), rgba(74,163,255,.05));
-      border: 1px solid rgba(74,163,255,.25);
-      border-radius: var(--radius);
-      padding: 14px 14px;
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 10px;
-      z-index: 2;
-      backdrop-filter: blur(10px);
-    }
-    .title{
-      margin:0;
-      font-size: 20px;
-      line-height: 1.2;
-      letter-spacing:.2px;
-      font-weight: 800;
-      color: rgba(200,235,255,.95);
-      text-align:center;
-    }
-    .status{
-      margin-top: 8px;
-      font-size: 12.5px;
-      text-align:center;
-      color: rgba(140,255,195,.95);
-      font-weight: 650;
-      letter-spacing:.4px;
-    }
-    .panel{
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow:hidden;
-    }
-    .scroll{
-      max-height: calc(100dvh - 170px);
-      overflow:auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .body{
-      padding: 12px 12px;
-      display:flex;
-      flex-direction:column;
-      gap: 9px;
-    }
-    .label{
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(255,255,255,.06);
-      line-height:1.25;
-      word-break: break-word;
-    }
-    .label.big{
-      font-weight: 850;
-      font-size: 17px;
-      letter-spacing:.2px;
-      background: rgba(74,163,255,.09);
-      border-color: rgba(74,163,255,.18);
-    }
-    .label.mid{
-      font-weight: 750;
-      font-size: 15px;
-      background: rgba(255,255,255,.05);
-    }
-    .label.small{
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-    .label.accent{
-      border-color: rgba(74,163,255,.28);
-      background: rgba(74,163,255,.10);
-    }
-    .label.warn{
-      border-color: rgba(255,183,74,.28);
-      background: rgba(255,183,74,.10);
-      color: rgba(255,235,200,.95);
-    }
-    .label.success{
-      border-color: rgba(39,208,126,.28);
-      background: rgba(39,208,126,.10);
-      color: rgba(205,255,230,.98);
-    }
-    .btn{
-      width:100%;
-      border: none;
-      border-radius: 14px;
-      padding: 14px 14px;
-      color: rgba(240,250,255,.96);
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing:.2px;
-      background: linear-gradient(180deg, rgba(74,163,255,.95), rgba(40,120,210,.95));
-      box-shadow: 0 10px 24px rgba(0,0,0,.28);
-      cursor:pointer;
-      touch-action: manipulation;
-    }
-    .btn:active{ transform: translateY(1px); }
-    .btn.secondary{
-      background: linear-gradient(180deg, rgba(39,208,126,.95), rgba(25,150,90,.95));
-    }
-    .btn.ghost{
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.10);
-      box-shadow:none;
-      color: rgba(225,240,255,.95);
-      font-weight: 800;
-    }
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vasuki Data Monitor</title>
 
-    .hint{
-      font-size: 12.5px;
-      color: rgba(234,242,255,.68);
-      padding: 0 12px 10px;
-      text-align:center;
-    }
-
-    .row{
-      display:flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 0 2px;
-    }
-    .chip{
-      flex: 1 1 160px;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 14px;
-      padding: 10px 12px;
-    }
-    .chip .k{
-      font-size: 12px;
-      color: rgba(234,242,255,.70);
-      font-weight: 750;
-      letter-spacing:.3px;
-    }
-    .chip .v{
-      margin-top: 6px;
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .top-actions{
-      display:flex;
-      gap:10px;
-      padding: 12px 12px 0;
-    }
-    .spacer{ flex:1; }
-    .smallBtn{
-      border:none;
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.12);
-      color: rgba(230,243,255,.95);
-      font-weight: 800;
-      cursor:pointer;
-    }
-    .smallBtn:active{ transform: translateY(1px); }
-    .divider{
-      height:1px;
-      background: rgba(255,255,255,.08);
-      margin: 4px 0;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080d19;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;
+ background:#101a30;
+ border-bottom:1px solid #263753;
+}
+.logo{font-size:23px;font-weight:bold;color:#55aaff}
+.sub{color:#9aabc5;font-size:12px;margin-top:5px}
+main{padding:16px;max-width:650px;margin:auto}
+.card{
+ background:#111d33;
+ border:1px solid #263b5c;
+ padding:18px;
+ border-radius:16px;
+ margin-bottom:15px;
+}
+.heading{color:#a8bbd7;font-size:13px}
+.big{font-size:34px;font-weight:bold;margin:12px 0}
+.blue{color:#56aaff}
+.green{color:#42e6a4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.small{font-size:23px;font-weight:bold;margin-top:10px}
+button,select{
+ background:#1879e8;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:12px;
+ font-size:14px;
+}
+button{width:100%;margin-top:10px}
+select{width:100%;background:#1b2c48}
+.bar{
+ height:10px;background:#273650;
+ border-radius:10px;overflow:hidden;margin-top:12px
+}
+.fill{height:100%;background:#4ba5ff;width:0%}
+.app{
+ display:flex;justify-content:space-between;
+ padding:14px 0;border-bottom:1px solid #263650;
+ font-size:14px
+}
+.muted{color:#9aabc5;font-size:12px}
+footer{text-align:center;color:#7588a5;padding:25px;font-size:12px}
+</style>
 </head>
+
 <body>
-  <div class="app">
-    <div class="header">
-      <h1 class="title">VASUKI DATA MANAGER</h1>
-      <div class="status">OFFLINE MODE | LOCAL DATABASE</div>
-    </div>
 
-    <div class="panel">
-      <div class="top-actions">
-        <button class="smallBtn" id="btnSeed">Seed Sample Verified Data</button>
-        <div class="spacer"></div>
-        <button class="smallBtn" id="btnClearDB" title="Clears local usage table">Reset Local DB</button>
-      </div>
-      <div class="hint">Works fully offline in your browser. Data is stored in your device (localStorage).</div>
-      <div class="scroll">
-        <div class="body" id="body"></div>
-      </div>
-    </div>
+<header>
+ <div class="logo">V | VASUKI</div>
+ <div style="font-size:19px;margin-top:12px">
+ Data Usage Monitor
+ </div>
+ <div class="sub">Mobile and Wi-Fi network statistics</div>
+</header>
+
+<main>
+
+<div class="card">
+ <div class="heading">TOTAL MOBILE DATA USED</div>
+ <div class="big blue" id="mobile">0 MB</div>
+ <div class="grid">
+  <div>
+   <div class="muted">Downloaded</div>
+   <div class="small green" id="download">0 MB</div>
   </div>
+  <div>
+   <div class="muted">Uploaded</div>
+   <div class="small" id="upload">0 MB</div>
+  </div>
+ </div>
+</div>
 
-  <script>
-    /***********************
-     * "SQLite-like" local DB (browser offline)
-     ***********************/
-    const DB_KEY = "vasuki_data_manager_usage_v1";
+<div class="grid">
+ <div class="card">
+  <div class="heading">WI-FI DATA</div>
+  <div class="small blue" id="wifi">0 MB</div>
+ </div>
+ <div class="card">
+  <div class="heading">MOBILE DATA</div>
+  <div class="small green" id="mobile2">0 MB</div>
+ </div>
+</div>
 
-    function connectDB(){
-      // In this web version, "connect" means load a JSON object.
-      // Schema: { usage: { [day]: { mobile: number, wifi: number, verified: 0|1 } } }
-      const raw = localStorage.getItem(DB_KEY);
-      if(!raw){
-        const state = { usage: {} };
-        localStorage.setItem(DB_KEY, JSON.stringify(state));
-        return state;
-      }
-      try{
-        const parsed = JSON.parse(raw);
-        if(!parsed || typeof parsed !== "object" || !parsed.usage) parsed.usage = {};
-        localStorage.setItem(DB_KEY, JSON.stringify(parsed));
-        return parsed;
-      }catch(e){
-        const state = { usage: {} };
-        localStorage.setItem(DB_KEY, JSON.stringify(state));
-        return state;
-      }
-    }
-    function persistDB(state){
-      localStorage.setItem(DB_KEY, JSON.stringify(state));
-    }
+<div class="card">
+ <div class="heading">DAILY DATA LIMIT</div>
+ <div class="big" id="limit">1.5 GB</div>
+ <div class="muted" id="remaining">Remaining: waiting for data</div>
+ <div class="bar"><div class="fill" id="progress"></div></div>
+ <br>
+ <label class="muted">Set daily limit</label>
+ <select id="dailyLimit" onchange="setLimit()">
+  <option value="1">1 GB</option>
+  <option value="1.5" selected>1.5 GB</option>
+  <option value="2">2 GB</option>
+  <option value="3">3 GB</option>
+  <option value="5">5 GB</option>
+ </select>
+</div>
 
-    function get_usage(day){
-      const state = connectDB();
-      const row = state.usage[day];
-      if(row) return [row.mobile ?? 0, row.wifi ?? 0, row.verified ? 1 : 0];
-      return [0, 0, 0];
-    }
+<div class="card">
+ <div style="font-size:17px;font-weight:bold">App-wise data usage</div>
+ <div class="muted" style="margin-top:5px">
+ Actual per-app network statistics from Android
+ </div>
+ <div id="apps" style="margin-top:15px">
+  <div class="muted">Waiting for Android data...</div>
+ </div>
+</div>
 
-    function save_usage(day, mobile, wifi){
-      const state = connectDB();
-      state.usage[day] = { mobile: Number(mobile) || 0, wifi: Number(wifi) || 0, verified: 1 };
-      persistDB(state);
-    }
+<div class="card">
+ <div style="font-weight:bold">Monitoring period</div>
+ <select id="period" onchange="changePeriod()">
+  <option value="today">Today</option>
+  <option value="week">Last 7 days</option>
+  <option value="month">This month</option>
+ </select>
+ <button onclick="refresh()">Refresh data</button>
+ <div class="muted" id="status" style="margin-top:12px">
+  Android connection not detected.
+ </div>
+</div>
 
-    function bytesToMB(value){
-      return Math.round((value / (1024 * 1024)) * 100) / 100;
-    }
+</main>
 
-    /***********************
-     * UI helpers
-     ***********************/
-    const body = document.getElementById('body');
+<footer>
+ VASUKI INDIAN COMPANY © 2026
+ <br>Data Monitor
+</footer>
 
-    function clear(){
-      body.innerHTML = "";
-    }
+<script>
+let usage = {
+ mobileRx:0,
+ mobileTx:0,
+ wifiRx:0,
+ wifiTx:0,
+ apps:[]
+};
 
-    function label(text, opts={}){
-      // opts: {size:'big'|'mid'|'small', colorClass, style}
-      const div = document.createElement('div');
-      div.className = "label";
-      const size = opts.size || "small";
-      div.classList.add(size);
-      if(opts.colorClass) div.classList.add(opts.colorClass);
-      if(opts.style){
-        Object.assign(div.style, opts.style);
-      }
-      div.innerHTML = escapeMarkup(text);
-      body.appendChild(div);
-      return div;
-    }
+let dailyLimit = 1.5;
 
-    function escapeMarkup(s){
-      // supports minimal markup similar to [b]...[/b] and plain text/newlines
-      // NOTE: keep safe: convert to text then replace tags we create ourselves
-      const safe = String(s)
-        .replaceAll("&","&amp;")
-        .replaceAll("<","&lt;")
-        .replaceAll(">","&gt;")
-        .replaceAll('"',"&quot;")
-        .replaceAll("'","&#039;");
-      // handle [b] [/b]
-      return safe
-        .replaceAll(/\[b\](.*?)\[\/b\]/g, "<strong>$1</strong>")
-        .replaceAll(/\n/g, "<br/>");
-    }
+function formatBytes(bytes){
+ if(!bytes || bytes<=0) return "0 MB";
+ if(bytes>=1073741824)
+  return (bytes/1073741824).toFixed(2)+" GB";
+ return (bytes/1048576).toFixed(2)+" MB";
+}
 
-    function button(text, onClick, opts={}){
-      const btn = document.createElement('button');
-      btn.className = "btn";
-      if(opts.variant === "secondary") btn.classList.add("secondary");
-      if(opts.variant === "ghost") btn.classList.add("ghost");
-      btn.textContent = text;
-      btn.addEventListener('click', onClick);
-      body.appendChild(btn);
-      return btn;
-    }
+function setLimit(){
+ dailyLimit=Number(document.getElementById("dailyLimit").value);
+ document.getElementById("limit").innerText=dailyLimit+" GB";
+ render();
+}
 
-    function formatDay(d){
-      // d is Date
-      return d.toISOString().slice(0,10);
-    }
+function render(){
+ let mobile=usage.mobileRx+usage.mobileTx;
+ let wifi=usage.wifiRx+usage.wifiTx;
 
-    function todayDate(){
-      return new Date();
-    }
+ document.getElementById("mobile").innerText=formatBytes(mobile);
+ document.getElementById("mobile2").innerText=formatBytes(mobile);
+ document.getElementById("wifi").innerText=formatBytes(wifi);
 
-    /***********************
-     * App screens (mirroring Python methods)
-     ***********************/
-    function dashboard(){
-      clear();
-      const today = formatDay(todayDate());
-      const [mobile, wifi, verified] = get_usage(today);
+ document.getElementById("download").innerText=formatBytes(usage.mobileRx);
+ document.getElementById("upload").innerText=formatBytes(usage.mobileTx);
 
-      label("TODAY'S DATA USAGE", {size:"mid", colorClass:"accent", style:{fontSize:"17px"}});
-      if(verified){
-        const row = document.createElement('div');
-        row.className = "row";
-        const c1 = document.createElement('div'); c1.className="chip";
-        c1.innerHTML = `<div class="k">Mobile</div><div class="v">${mobile} MB</div>`;
-        const c2 = document.createElement('div'); c2.className="chip";
-        c2.innerHTML = `<div class="k">Wi-Fi</div><div class="v">${wifi} MB</div>`;
-        row.appendChild(c1); row.appendChild(c2);
-        body.appendChild(row);
-      }else{
-        label("Mobile: Not connected", {size:"small", style:{color:"rgba(255,220,170,.95)", fontWeight:"800"}});
-        label("Wi-Fi: Not connected", {size:"small", style:{color:"rgba(255,220,170,.95)", fontWeight:"800"}});
-        label(
-          "Real Android statistics are not available in this Browser-only version.",
-          {size:"small", colorClass:"warn"}
-        );
-      }
+ let gb=mobile/1073741824;
+ let remaining=dailyLimit-gb;
 
-      body.appendChild(document.createElement('div')).className = "divider";
+ document.getElementById("remaining").innerText=
+  remaining>=0?
+  "Remaining: "+remaining.toFixed(2)+" GB":
+  "Daily limit exceeded by "+Math.abs(remaining).toFixed(2)+" GB";
 
-      label("REPORTS", {size:"mid", style:{fontSize:"15.5px"}});
+ document.getElementById("progress").style.width=
+  Math.min(100,(gb/dailyLimit)*100)+"%";
 
-      button("Today's Report", today);
-      button("Yesterday's Report", yesterday);
-      button("Last 7 Days Report", week);
-      button("Data Usage History", history);
-      button("App Data Management", apps);
-      button("Data Saving Solutions", solutions);
-      button("Android Permission Guide", permissions);
-      button("About", about);
-    }
+ let html="";
 
-    function today(){
-      clear();
-      const day = formatDay(todayDate());
-      const [mobile, wifi, verified] = get_usage(day);
+ usage.apps.forEach(app=>{
+  html+=`
+   <div class="app">
+    <div>
+     <b>${escapeHTML(app.name)}</b>
+     <div class="muted">${escapeHTML(app.packageName||"")}</div>
+    </div>
+    <b class="blue">${formatBytes(app.bytes)}</b>
+   </div>`;
+ });
 
-      label("TODAY'S REPORT", {size:"mid", colorClass:"accent"});
-      if(verified){
-        label(`Mobile: ${mobile} MB`, {size:"small"});
-        label(`Wi-Fi: ${wifi} MB`, {size:"small"});
-        label(`Total: ${mobile + wifi} MB`, {size:"small", colorClass:"success"});
-      }else{
-        label("No verified statistics available.", {size:"small"});
-        label("Today's actual usage is not connected.", {size:"small", colorClass:"warn"});
-      }
-      button("Back", dashboard, {variant:"ghost"});
-    }
+ document.getElementById("apps").innerHTML=
+  html||'<div class="muted">No app statistics available.</div>';
+}
 
-    function yesterday(){
-      clear();
-      const d = todayDate();
-      d.setDate(d.getDate()-1);
-      const day = formatDay(d);
-      const [mobile, wifi, verified] = get_usage(day);
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
 
-      label("YESTERDAY'S REPORT", {size:"mid", colorClass:"accent"});
-      label(day, {size:"small", style:{fontWeight:"900", color:"rgba(234,242,255,.9)"}});
-      if(verified){
-        label(`Mobile: ${mobile} MB`, {size:"small"});
-        label(`Wi-Fi: ${wifi} MB`, {size:"small"});
-      }else{
-        label("No saved verified report.", {size:"small", colorClass:"warn"});
-      }
-      button("Back", dashboard, {variant:"ghost"});
-    }
+// Called by the Android Kotlin application
+window.updateUsage=function(data){
+ usage={
+  mobileRx:Number(data.mobileRx)||0,
+  mobileTx:Number(data.mobileTx)||0,
+  wifiRx:Number(data.wifiRx)||0,
+  wifiTx:Number(data.wifiTx)||0,
+  apps:Array.isArray(data.apps)?data.apps:[]
+ };
+ render();
+ document.getElementById("status").innerText=
+  "Connected: Real Android network statistics received.";
+};
 
-    function week(){
-      clear();
-      label("7 DAY DATA REPORT", {size:"mid", colorClass:"accent"});
-      let mobile_total = 0, wifi_total = 0;
+function refresh(){
+ if(window.AndroidDataUsage &&
+    typeof AndroidDataUsage.requestRefresh==="function"){
+  AndroidDataUsage.requestRefresh(
+   document.getElementById("period").value
+  );
+ }else{
+  document.getElementById("status").innerText=
+   "Android bridge unavailable. Open this HTML inside the connected Android app.";
+ }
+}
 
-      for(let i=0;i<7;i++){
-        const d = todayDate();
-        d.setDate(d.getDate()-i);
-        const day = formatDay(d);
-        const [mobile, wifi, verified] = get_usage(day);
+function changePeriod(){
+ refresh();
+}
 
-        if(verified){
-          mobile_total += mobile;
-          wifi_total += wifi;
-          label(`${day}\nMobile: ${mobile} MB | Wi-Fi: ${wifi} MB`, {size:"small"});
-        }else{
-          label(`${day}: No verified report`, {size:"small", colorClass:"warn"});
-        }
-      }
+render();
+</script>
 
-      label(`Mobile total: ${Math.round(mobile_total*100)/100} MB`, {size:"small", colorClass:"success"});
-      label(`Wi-Fi total: ${Math.round(wifi_total*100)/100} MB`, {size:"small", colorClass:"success"});
-      button("Back", dashboard, {variant:"ghost"});
-    }
-
-    function history(){
-      clear();
-      label("SAVED HISTORY", {size:"mid", colorClass:"accent"});
-
-      const state = connectDB();
-      const rows = Object.entries(state.usage)
-        .filter(([day,row]) => (row.verified ? 1 : 0) === 1)
-        .map(([day,row]) => [day, row.mobile ?? 0, row.wifi ?? 0])
-        .sort((a,b)=> (a[0] < b[0] ? 1 : -1)) // desc by day (ISO string sorts lexicographically)
-        .slice(0,30);
-
-      if(!rows.length){
-        label("No verified records saved.", {size:"small", colorClass:"warn"});
-      }else{
-        for(const row of rows){
-          label(`${row[0]}\nMobile: ${row[1]} MB | Wi-Fi: ${row[2]} MB`, {size:"small"});
-        }
-      }
-      button("Back", dashboard, {variant:"ghost"});
-    }
-
-    function apps(){
-      clear();
-      label("APP DATA MANAGEMENT", {size:"mid", colorClass:"accent"});
-      label("Per-app network statistics require Android system integration.", {size:"small", colorClass:"warn"});
-      label("To manage an app:");
-      label("1. Open Android Settings.");
-      label("2. Select Apps.");
-      label("3. Choose an application.");
-      label("4. Open Mobile data.");
-      label("5. Review background data usage.");
-      label("No invented app statistics are displayed.", {size:"small", colorClass:"success"});
-      button("Back", dashboard, {variant:"ghost"});
-    }
-
-    function solutions(){
-      clear();
-      label("DATA SAVING SOLUTIONS", {size:"mid", colorClass:"accent"});
-      const tips = [
-        "1. Enable Android Data Saver.",
-        "2. Restrict background data for unnecessary apps.",
-        "3. Reduce streaming video quality.",
-        "4. Disable automatic media downloads.",
-        "5. Use Wi-Fi for large downloads.",
-        "6. Turn off automatic updates on mobile data.",
-        "7. Check hotspot usage."
-      ];
-      for(const t of tips) label(t, {size:"small"});
-      button("Back", dashboard, {variant:"ghost"});
-    }
-
-    function permissions(){
-      clear();
-      label("ANDROID PERMISSION GUIDE", {size:"mid", colorClass:"accent"});
-      label("Usage Access can be enabled in Android Settings.");
-      label("Settings > Apps > Special app access > Usage data access");
-      label("This permission alone does not provide per-app network byte counts.");
-      label("Android NetworkStatsManager access requires a suitable Android integration.", {size:"small", colorClass:"warn"});
-      button("Back", dashboard, {variant:"ghost"});
-    }
-
-    function about(){
-      clear();
-      label("VASUKI DATA MANAGER", {size:"mid", colorClass:"accent"});
-      label("Version 2.1", {size:"small"});
-      label("Developed by Vasuki", {size:"small"});
-      label("Python + Kivy + SQLite (Web Offline Port)", {size:"small"});
-      label("Offline-first application", {size:"small"});
-      label("No online reports or advertisements.", {size:"small"});
-      button("Back", dashboard, {variant:"ghost"});
-    }
-
-    /***********************
-     * Demo controls (to mimic "verified" data)
-     ***********************/
-    document.getElementById('btnSeed').addEventListener('click', () => {
-      // Create some sample verified values for today and previous 6 days
-      // This mimics the Python app when verified stats exist.
-      const baseMobile = 120 + Math.random()*500;
-      const baseWifi = 50 + Math.random()*300;
-
-      for(let i=0;i<7;i++){
-        const d = todayDate();
-        d.setDate(d.getDate()-i);
-        const day = formatDay(d);
-        const mobile = Math.round((baseMobile*(1-(i*0.06))) * 100)/100;
-        const wifi = Math.round((baseWifi*(1-(i*0.04))) * 100)/100;
-
-        // Make some days missing to replicate "No verified report"
-        const shouldVerify = Math.random() > 0.15 || i===0;
-        if(shouldVerify){
-          save_usage(day, mobile, wifi);
-        }else{
-          // ensure it's not verified (leave absent)
-          const state = connectDB();
-          delete state.usage[day];
-          persistDB(state);
-        }
-      }
-      dashboard();
-    });
-
-    document.getElementById('btnClearDB').addEventListener('click', () => {
-      const ok = confirm("Reset local database? This will remove all saved verified records.");
-      if(!ok) return;
-      localStorage.removeItem(DB_KEY);
-      dashboard();
-    });
-
-    // Initial screen
-    dashboard();
-  </script>
 </body>
 </html>
