@@ -1,249 +1,253 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vasuki Data Monitor</title>
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#080d19;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px;
- background:#101a30;
- border-bottom:1px solid #263753;
-}
-.logo{font-size:23px;font-weight:bold;color:#55aaff}
-.sub{color:#9aabc5;font-size:12px;margin-top:5px}
-main{padding:16px;max-width:650px;margin:auto}
-.card{
- background:#111d33;
- border:1px solid #263b5c;
- padding:18px;
- border-radius:16px;
- margin-bottom:15px;
-}
-.heading{color:#a8bbd7;font-size:13px}
-.big{font-size:34px;font-weight:bold;margin:12px 0}
-.blue{color:#56aaff}
-.green{color:#42e6a4}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.small{font-size:23px;font-weight:bold;margin-top:10px}
-button,select{
- background:#1879e8;
- color:white;
- border:0;
- border-radius:9px;
- padding:12px;
- font-size:14px;
-}
-button{width:100%;margin-top:10px}
-select{width:100%;background:#1b2c48}
-.bar{
- height:10px;background:#273650;
- border-radius:10px;overflow:hidden;margin-top:12px
-}
-.fill{height:100%;background:#4ba5ff;width:0%}
-.app{
- display:flex;justify-content:space-between;
- padding:14px 0;border-bottom:1px solid #263650;
- font-size:14px
-}
-.muted{color:#9aabc5;font-size:12px}
-footer{text-align:center;color:#7588a5;padding:25px;font-size:12px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Vasuki Air Gestures AI 1.0</title>
+  <style>
+    :root { color-scheme: dark; --bg:#07111f; --panel:#101e30; --line:#263b55; --cyan:#57d7ff; --green:#50e3a4; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:18px; background:radial-gradient(circle at top,#132b45,var(--bg) 55%); color:#edf6ff; font-family:Arial,sans-serif; }
+    .wrap { max-width:850px; margin:auto; }
+    header { text-align:center; margin:8px 0 20px; }
+    h1 { margin:0 0 7px; font-size:clamp(23px,5vw,34px); letter-spacing:.4px; }
+    .sub { color:#9db5ce; font-size:14px; }
+    .panel { background:rgba(16,30,48,.96); border:1px solid var(--line); border-radius:17px; padding:16px; margin:14px 0; box-shadow:0 10px 30px #0003; }
+    .stage { position:relative; width:100%; aspect-ratio:4/3; background:#020812; border:1px solid #29415e; border-radius:13px; overflow:hidden; }
+    video, canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+    video { display:none; }
+    #overlay { pointer-events:none; }
+    .placeholder { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:20px; color:#91a9c3; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:13px; }
+    button, .fileLabel { border:0; border-radius:10px; padding:12px 16px; font-size:14px; font-weight:700; cursor:pointer; background:#1675b9; color:white; }
+    button.secondary, .fileLabel { background:#263b55; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    input[type=file] { display:none; }
+    .status { color:#b8cce0; font-size:14px; line-height:1.5; }
+    .status strong { color:var(--green); }
+    .readout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .tile { background:#0a1727; border:1px solid #263b55; border-radius:12px; padding:13px; min-width:0; }
+    .tile small { display:block; color:#91a9c3; margin-bottom:7px; }
+    .tile strong { font-size:20px; overflow-wrap:anywhere; }
+    #gesture { color:var(--cyan); }
+    .hint { color:#91a9c3; font-size:12px; line-height:1.5; }
+    .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#f5b942; margin-right:6px; }
+    .dot.on { background:var(--green); }
+    @media(max-width:480px) { body{padding:11px} .panel{padding:12px} button,.fileLabel{flex:1;text-align:center} }
+  </style>
 </head>
-
 <body>
+<div class="wrap">
+  <header>
+    <h1>VASUKI AIR GESTURES AI</h1>
+    <div class="sub">Version 1.0 · Touch-free hand detection prototype</div>
+  </header>
 
-<header>
- <div class="logo">V | VASUKI</div>
- <div style="font-size:19px;margin-top:12px">
- Data Usage Monitor
- </div>
- <div class="sub">Mobile and Wi-Fi network statistics</div>
-</header>
-
-<main>
-
-<div class="card">
- <div class="heading">TOTAL MOBILE DATA USED</div>
- <div class="big blue" id="mobile">0 MB</div>
- <div class="grid">
-  <div>
-   <div class="muted">Downloaded</div>
-   <div class="small green" id="download">0 MB</div>
-  </div>
-  <div>
-   <div class="muted">Uploaded</div>
-   <div class="small" id="upload">0 MB</div>
-  </div>
- </div>
-</div>
-
-<div class="grid">
- <div class="card">
-  <div class="heading">WI-FI DATA</div>
-  <div class="small blue" id="wifi">0 MB</div>
- </div>
- <div class="card">
-  <div class="heading">MOBILE DATA</div>
-  <div class="small green" id="mobile2">0 MB</div>
- </div>
-</div>
-
-<div class="card">
- <div class="heading">DAILY DATA LIMIT</div>
- <div class="big" id="limit">1.5 GB</div>
- <div class="muted" id="remaining">Remaining: waiting for data</div>
- <div class="bar"><div class="fill" id="progress"></div></div>
- <br>
- <label class="muted">Set daily limit</label>
- <select id="dailyLimit" onchange="setLimit()">
-  <option value="1">1 GB</option>
-  <option value="1.5" selected>1.5 GB</option>
-  <option value="2">2 GB</option>
-  <option value="3">3 GB</option>
-  <option value="5">5 GB</option>
- </select>
-</div>
-
-<div class="card">
- <div style="font-size:17px;font-weight:bold">App-wise data usage</div>
- <div class="muted" style="margin-top:5px">
- Actual per-app network statistics from Android
- </div>
- <div id="apps" style="margin-top:15px">
-  <div class="muted">Waiting for Android data...</div>
- </div>
-</div>
-
-<div class="card">
- <div style="font-weight:bold">Monitoring period</div>
- <select id="period" onchange="changePeriod()">
-  <option value="today">Today</option>
-  <option value="week">Last 7 days</option>
-  <option value="month">This month</option>
- </select>
- <button onclick="refresh()">Refresh data</button>
- <div class="muted" id="status" style="margin-top:12px">
-  Android connection not detected.
- </div>
-</div>
-
-</main>
-
-<footer>
- VASUKI INDIAN COMPANY © 2026
- <br>Data Monitor
-</footer>
-
-<script>
-let usage = {
- mobileRx:0,
- mobileTx:0,
- wifiRx:0,
- wifiTx:0,
- apps:[]
-};
-
-let dailyLimit = 1.5;
-
-function formatBytes(bytes){
- if(!bytes || bytes<=0) return "0 MB";
- if(bytes>=1073741824)
-  return (bytes/1073741824).toFixed(2)+" GB";
- return (bytes/1048576).toFixed(2)+" MB";
-}
-
-function setLimit(){
- dailyLimit=Number(document.getElementById("dailyLimit").value);
- document.getElementById("limit").innerText=dailyLimit+" GB";
- render();
-}
-
-function render(){
- let mobile=usage.mobileRx+usage.mobileTx;
- let wifi=usage.wifiRx+usage.wifiTx;
-
- document.getElementById("mobile").innerText=formatBytes(mobile);
- document.getElementById("mobile2").innerText=formatBytes(mobile);
- document.getElementById("wifi").innerText=formatBytes(wifi);
-
- document.getElementById("download").innerText=formatBytes(usage.mobileRx);
- document.getElementById("upload").innerText=formatBytes(usage.mobileTx);
-
- let gb=mobile/1073741824;
- let remaining=dailyLimit-gb;
-
- document.getElementById("remaining").innerText=
-  remaining>=0?
-  "Remaining: "+remaining.toFixed(2)+" GB":
-  "Daily limit exceeded by "+Math.abs(remaining).toFixed(2)+" GB";
-
- document.getElementById("progress").style.width=
-  Math.min(100,(gb/dailyLimit)*100)+"%";
-
- let html="";
-
- usage.apps.forEach(app=>{
-  html+=`
-   <div class="app">
-    <div>
-     <b>${escapeHTML(app.name)}</b>
-     <div class="muted">${escapeHTML(app.packageName||"")}</div>
+  <section class="panel">
+    <div class="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div class="placeholder" id="placeholder">
+        <div>
+          <div style="font-size:42px;margin-bottom:10px">✋</div>
+          <b>Camera preview will appear here</b>
+          <div class="hint">Allow camera permission when Chrome asks.</div>
+        </div>
+      </div>
     </div>
-    <b class="blue">${formatBytes(app.bytes)}</b>
-   </div>`;
- });
+    <div class="controls">
+      <button id="startBtn">Start camera & AI</button>
+      <button id="stopBtn" class="secondary" disabled>Stop camera</button>
+      <label class="fileLabel" for="modelPicker">Choose .task model</label>
+      <input id="modelPicker" type="file" accept=".task,application/octet-stream">
+    </div>
+    <p class="status" id="status"><span class="dot"></span>Waiting to load the hand model.</p>
+  </section>
 
- document.getElementById("apps").innerHTML=
-  html||'<div class="muted">No app statistics available.</div>';
+  <section class="panel">
+    <div class="readout">
+      <div class="tile"><small>DETECTED GESTURE</small><strong id="gesture">No hand</strong></div>
+      <div class="tile"><small>HANDS DETECTED</small><strong id="hands">0</strong></div>
+      <div class="tile"><small>LEFT / RIGHT</small><strong id="handedness">--</strong></div>
+      <div class="tile"><small>EXTENDED FINGERS</small><strong id="fingers">0 / 4</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <b>How to test</b>
+    <ol class="status">
+      <li>Hold one hand in front of the camera, with your palm facing it.</li>
+      <li>Spread your fingers. The result should say <strong>OPEN PALM</strong>.</li>
+      <li>Close your fingers into a fist. The result should say <strong>FIST</strong>.</li>
+      <li>Move your hand slowly and watch the 21 landmark points.</li>
+    </ol>
+    <p class="hint">This version only detects gestures on this phone. It does not send files to another phone yet.</p>
+  </section>
+</div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker, DrawingUtils }
+  from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("overlay");
+const ctx = canvas.getContext("2d");
+const statusEl = document.getElementById("status");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const placeholder = document.getElementById("placeholder");
+let handLandmarker = null;
+let stream = null;
+let running = false;
+let lastVideoTime = -1;
+let rafId = 0;
+let modelBytes = null;
+
+function setStatus(message, good=false) {
+  statusEl.innerHTML = `<span class="dot ${good ? "on" : ""}"></span>${message}`;
 }
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
+function resizeCanvas() {
+  const w = video.videoWidth || 640;
+  const h = video.videoHeight || 480;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
 }
-
-// Called by the Android Kotlin application
-window.updateUsage=function(data){
- usage={
-  mobileRx:Number(data.mobileRx)||0,
-  mobileTx:Number(data.mobileTx)||0,
-  wifiRx:Number(data.wifiRx)||0,
-  wifiTx:Number(data.wifiTx)||0,
-  apps:Array.isArray(data.apps)?data.apps:[]
- };
- render();
- document.getElementById("status").innerText=
-  "Connected: Real Android network statistics received.";
-};
-
-function refresh(){
- if(window.AndroidDataUsage &&
-    typeof AndroidDataUsage.requestRefresh==="function"){
-  AndroidDataUsage.requestRefresh(
-   document.getElementById("period").value
+function isFingerExtended(lm, tip, pip) {
+  // In the camera image, an extended finger usually has its tip farther
+  // from the wrist than its PIP joint. This is more tolerant of rotation
+  // than comparing screen Y coordinates alone.
+  const wrist = lm[0];
+  const tipDist = Math.hypot(lm[tip].x-wrist.x, lm[tip].y-wrist.y);
+  const pipDist = Math.hypot(lm[pip].x-wrist.x, lm[pip].y-wrist.y);
+  return tipDist > pipDist * 1.12;
+}
+function classify(lm) {
+  const fingers = [
+    isFingerExtended(lm, 8, 6),
+    isFingerExtended(lm, 12, 10),
+    isFingerExtended(lm, 16, 14),
+    isFingerExtended(lm, 20, 18)
+  ];
+  const count = fingers.filter(Boolean).length;
+  let gesture = "PARTIAL / UNKNOWN";
+  if (count >= 3) gesture = "OPEN PALM";
+  else if (count <= 1) gesture = "FIST";
+  return { count, gesture };
+}
+function drawHands(result) {
+  resizeCanvas();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const hands = result.landmarks || [];
+  const handedness = result.handedness || [];
+  document.getElementById("hands").textContent = hands.length;
+  if (!hands.length) {
+    document.getElementById("gesture").textContent = "No hand";
+    document.getElementById("handedness").textContent = "--";
+    document.getElementById("fingers").textContent = "0 / 4";
+    return;
+  }
+  const drawing = new DrawingUtils(ctx);
+  const connections = HandLandmarker.HAND_CONNECTIONS;
+  hands.forEach((lm, i) => {
+    drawing.drawConnectors(lm, connections, { color: "#57d7ff", lineWidth: 3 });
+    drawing.drawLandmarks(lm, { color: "#50e3a4", lineWidth: 1, radius: 4 });
+    const result = classify(lm);
+    const category = handedness[i]?.[0]?.categoryName || "Unknown";
+    document.getElementById("gesture").textContent = result.gesture;
+    document.getElementById("handedness").textContent = category;
+    document.getElementById("fingers").textContent = `${result.count} / 4`;
+  });
+}
+function predict() {
+  if (!running) return;
+  if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    const result = handLandmarker.detectForVideo(video, performance.now());
+    drawHands(result);
+  }
+  rafId = requestAnimationFrame(predict);
+}
+async function loadModel() {
+  if (handLandmarker) return;
+  setStatus("Loading MediaPipe and hand model...");
+  const vision = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
   );
- }else{
-  document.getElementById("status").innerText=
-   "Android bridge unavailable. Open this HTML inside the connected Android app.";
- }
+  const options = {
+    baseOptions: {
+      modelAssetPath: "./hand_landmarker.task",
+      delegate: "CPU"
+    },
+    runningMode: "VIDEO",
+    numHands: 2,
+    minHandDetectionConfidence: 0.55,
+    minHandPresenceConfidence: 0.55,
+    minTrackingConfidence: 0.5
+  };
+  try {
+    handLandmarker = await HandLandmarker.createFromOptions(vision, options);
+  } catch (localError) {
+    if (!modelBytes) throw new Error("Could not find hand_landmarker.task beside this HTML file. Use 'Choose .task model' and select the model you downloaded.");
+    handLandmarker = await HandLandmarker.createFromOptions(vision, {
+      ...options,
+      baseOptions: { modelAssetBuffer: modelBytes, delegate: "CPU" }
+    });
+  }
 }
-
-function changePeriod(){
- refresh();
+async function start() {
+  startBtn.disabled = true;
+  try {
+    await loadModel();
+    setStatus("AI model loaded. Requesting camera permission...");
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }
+    });
+    video.srcObject = stream;
+    await video.play();
+    placeholder.style.display = "none";
+    running = true;
+    stopBtn.disabled = false;
+    setStatus("Camera and AI are running. Show your hand.", true);
+    predict();
+  } catch (err) {
+    console.error(err);
+    setStatus(err.message || "Could not start. Check camera permission and model file.");
+    startBtn.disabled = false;
+  }
 }
+function stop() {
+  running = false;
+  cancelAnimationFrame(rafId);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  video.srcObject = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  placeholder.style.display = "grid";
+  stopBtn.disabled = true;
+  startBtn.disabled = false;
+  document.getElementById("gesture").textContent = "No hand";
+  document.getElementById("hands").textContent = "0";
+  document.getElementById("handedness").textContent = "--";
+  document.getElementById("fingers").textContent = "0 / 4";
+  setStatus("Camera stopped.");
+}
+document.getElementById("modelPicker").addEventListener("change", async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  modelBytes = new Uint8Array(await file.arrayBuffer());
+  if (handLandmarker) { handLandmarker.close(); handLandmarker = null; }
+  setStatus(`Model selected: ${file.name}. Tap Start camera & AI.`);
+});
+startBtn.addEventListener("click", start);
+stopBtn.addEventListener("click", stop);
 
-render();
+if (!navigator.mediaDevices?.getUserMedia) {
+  setStatus("Camera needs a secure page. Open this app using http://localhost or HTTPS, not file://.");
+}
 </script>
-
 </body>
 </html>

@@ -1,4 +1,4 @@
-package com.vasuki.myapp;
+package com.vasuki.open;
 
 import android.app.Activity;
 import android.app.DownloadManager;
