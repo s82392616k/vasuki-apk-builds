@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 android {
-  namespace 'com.vasuki.open'
+  namespace 'com.vasuki.airgestures'
   compileSdk 34
   signingConfigs {
     debug {
@@ -11,10 +11,10 @@ android {
     }
   }
   defaultConfig {
-    applicationId 'com.vasuki.open'
+    applicationId 'com.vasuki.airgestures'
     minSdk 24
     targetSdk 34
-    versionCode 1796222910
+    versionCode 1796223686
     versionName '1.0'
   }
 }

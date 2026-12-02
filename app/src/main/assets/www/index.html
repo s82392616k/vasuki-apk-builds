@@ -4,250 +4,264 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07111f">
-  <title>Vasuki Air Gestures AI 1.0</title>
+  <title>Vasuki Air Gestures AI 2.0</title>
   <style>
-    :root { color-scheme: dark; --bg:#07111f; --panel:#101e30; --line:#263b55; --cyan:#57d7ff; --green:#50e3a4; }
+    :root { color-scheme: dark; --bg:#07111f; --line:#263b55; --cyan:#57d7ff; --green:#50e3a4; --red:#ff5d6c; }
     * { box-sizing:border-box; }
-    body { margin:0; padding:18px; background:radial-gradient(circle at top,#132b45,var(--bg) 55%); color:#edf6ff; font-family:Arial,sans-serif; }
+    body { margin:0; padding:16px; background:radial-gradient(circle at top,#132b45,var(--bg) 55%); color:#edf6ff; font-family:Arial,sans-serif; }
     .wrap { max-width:850px; margin:auto; }
-    header { text-align:center; margin:8px 0 20px; }
-    h1 { margin:0 0 7px; font-size:clamp(23px,5vw,34px); letter-spacing:.4px; }
+    header { text-align:center; margin:6px 0 16px; }
+    h1 { margin:0 0 6px; font-size:clamp(22px,5vw,32px); }
     .sub { color:#9db5ce; font-size:14px; }
-    .panel { background:rgba(16,30,48,.96); border:1px solid var(--line); border-radius:17px; padding:16px; margin:14px 0; box-shadow:0 10px 30px #0003; }
+    .panel { background:rgba(16,30,48,.96); border:1px solid var(--line); border-radius:17px; padding:14px; margin:12px 0; }
     .stage { position:relative; width:100%; aspect-ratio:4/3; background:#020812; border:1px solid #29415e; border-radius:13px; overflow:hidden; }
-    video, canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+    video, canvas.ov { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
     video { display:none; }
-    #overlay { pointer-events:none; }
     .placeholder { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:20px; color:#91a9c3; }
-    .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:13px; }
-    button, .fileLabel { border:0; border-radius:10px; padding:12px 16px; font-size:14px; font-weight:700; cursor:pointer; background:#1675b9; color:white; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    button, .fileLabel { border:0; border-radius:10px; padding:12px 16px; font-size:14px; font-weight:700; cursor:pointer; background:#1675b9; color:#fff; }
     button.secondary, .fileLabel { background:#263b55; }
     button:disabled { opacity:.5; cursor:not-allowed; }
     input[type=file] { display:none; }
-    .status { color:#b8cce0; font-size:14px; line-height:1.5; }
-    .status strong { color:var(--green); }
-    .readout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .tile { background:#0a1727; border:1px solid #263b55; border-radius:12px; padding:13px; min-width:0; }
-    .tile small { display:block; color:#91a9c3; margin-bottom:7px; }
-    .tile strong { font-size:20px; overflow-wrap:anywhere; }
-    #gesture { color:var(--cyan); }
-    .hint { color:#91a9c3; font-size:12px; line-height:1.5; }
+    .status { color:#b8cce0; font-size:14px; line-height:1.5; margin:10px 0 0; }
     .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#f5b942; margin-right:6px; }
     .dot.on { background:var(--green); }
-    @media(max-width:480px) { body{padding:11px} .panel{padding:12px} button,.fileLabel{flex:1;text-align:center} }
+    .readout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .tile { background:#0a1727; border:1px solid #263b55; border-radius:12px; padding:12px; }
+    .tile small { display:block; color:#91a9c3; margin-bottom:6px; }
+    .tile strong { font-size:19px; }
+    #gesture { color:var(--cyan); }
+    .demo { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media(max-width:560px){ .demo{grid-template-columns:1fr} button,.fileLabel{flex:1;text-align:center} }
+    .call { background:#0a1727; border:1px solid #263b55; border-radius:14px; padding:18px; text-align:center; min-height:260px; display:flex; flex-direction:column; justify-content:center; gap:8px; }
+    .call .avatar { font-size:44px; }
+    .call .state { font-size:18px; font-weight:700; }
+    .call.ringing { border-color:var(--green); animation:pulse 1s infinite; }
+    .call.connected { border-color:var(--cyan); }
+    .call.ended { border-color:var(--red); }
+    @keyframes pulse { 50% { box-shadow:0 0 0 8px #50e3a433; } }
+    .reels { height:260px; overflow-y:scroll; scroll-snap-type:y mandatory; border-radius:14px; border:1px solid #263b55; scrollbar-width:none; }
+    .reel { height:260px; scroll-snap-align:start; display:grid; place-items:center; font-size:22px; font-weight:700; text-align:center; }
+    .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .4s; }
+    .flash.on { opacity:.8; transition:none; }
+    .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#101e30; border:1px solid var(--cyan); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; }
+    .toast.on { opacity:1; }
+    .hint { color:#91a9c3; font-size:12px; line-height:1.5; }
+    li { margin:4px 0; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>VASUKI AIR GESTURES AI</h1>
-    <div class="sub">Version 1.0 · Touch-free hand detection prototype</div>
+    <div class="sub">Version 2.0 · Hand gestures control a call, reels and screenshots</div>
   </header>
 
   <section class="panel">
     <div class="stage">
       <video id="video" autoplay playsinline muted></video>
-      <canvas id="overlay"></canvas>
-      <div class="placeholder" id="placeholder">
-        <div>
-          <div style="font-size:42px;margin-bottom:10px">✋</div>
-          <b>Camera preview will appear here</b>
-          <div class="hint">Allow camera permission when Chrome asks.</div>
-        </div>
-      </div>
+      <canvas id="overlay" class="ov"></canvas>
+      <div class="placeholder" id="placeholder"><div><div style="font-size:42px">✋</div><b>Camera preview will appear here</b></div></div>
     </div>
     <div class="controls">
       <button id="startBtn">Start camera & AI</button>
-      <button id="stopBtn" class="secondary" disabled>Stop camera</button>
+      <button id="stopBtn" class="secondary" disabled>Stop</button>
       <label class="fileLabel" for="modelPicker">Choose .task model</label>
       <input id="modelPicker" type="file" accept=".task,application/octet-stream">
     </div>
-    <p class="status" id="status"><span class="dot"></span>Waiting to load the hand model.</p>
+    <p class="status" id="status"><span class="dot"></span>Ready. Tap Start.</p>
   </section>
 
   <section class="panel">
     <div class="readout">
       <div class="tile"><small>DETECTED GESTURE</small><strong id="gesture">No hand</strong></div>
-      <div class="tile"><small>HANDS DETECTED</small><strong id="hands">0</strong></div>
-      <div class="tile"><small>LEFT / RIGHT</small><strong id="handedness">--</strong></div>
-      <div class="tile"><small>EXTENDED FINGERS</small><strong id="fingers">0 / 4</strong></div>
+      <div class="tile"><small>LAST ACTION</small><strong id="action">--</strong></div>
     </div>
   </section>
 
   <section class="panel">
-    <b>How to test</b>
-    <ol class="status">
-      <li>Hold one hand in front of the camera, with your palm facing it.</li>
-      <li>Spread your fingers. The result should say <strong>OPEN PALM</strong>.</li>
-      <li>Close your fingers into a fist. The result should say <strong>FIST</strong>.</li>
-      <li>Move your hand slowly and watch the 21 landmark points.</li>
-    </ol>
-    <p class="hint">This version only detects gestures on this phone. It does not send files to another phone yet.</p>
+    <div class="demo">
+      <div>
+        <div class="call" id="call"><div class="avatar">📞</div><div class="state" id="callState">No call</div>
+          <div class="hint" id="callHint">Press the button, then show 👍 to answer or 👎 to cut.</div></div>
+        <div class="controls"><button id="ringBtn" class="secondary">Simulate incoming call</button></div>
+      </div>
+      <div>
+        <div class="reels" id="reels"></div>
+        <div class="hint" style="margin-top:8px">Move an open ✋ upward to go to the next reel.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <b>Gestures (hold about half a second)</b>
+    <ul class="status">
+      <li>👍 Thumb up → <b>answer</b> the call</li>
+      <li>👎 Thumb down → <b>cut</b> the call</li>
+      <li>✋ Open palm moving up → <b>scroll reels up</b></li>
+      <li>✊ Closed fist → <b>screenshot</b> (saves a PNG)</li>
+    </ul>
+    <p class="hint"><b>Browser limit:</b> a web page can only control itself. It cannot answer your real phone call, scroll YouTube/Instagram/Chrome, or screenshot other apps. This page shows the gestures working on the demo call and reels above. For real phone control, use the Android app project.</p>
   </section>
 </div>
+<div class="flash" id="flash"></div>
+<div class="toast" id="toast"></div>
 
 <script type="module">
-import { FilesetResolver, HandLandmarker, DrawingUtils }
+import { FilesetResolver, GestureRecognizer, DrawingUtils }
   from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-const video = document.getElementById("video");
-const canvas = document.getElementById("overlay");
-const ctx = canvas.getContext("2d");
-const statusEl = document.getElementById("status");
-const startBtn = document.getElementById("startBtn");
-const stopBtn = document.getElementById("stopBtn");
-const placeholder = document.getElementById("placeholder");
-let handLandmarker = null;
-let stream = null;
-let running = false;
-let lastVideoTime = -1;
-let rafId = 0;
-let modelBytes = null;
+const $ = id => document.getElementById(id);
+const video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
+let recognizer = null, stream = null, running = false, rafId = 0, lastTime = -1, modelBytes = null;
+let callState = "idle", callTimer = 0, callStart = 0;
 
-function setStatus(message, good=false) {
-  statusEl.innerHTML = `<span class="dot ${good ? "on" : ""}"></span>${message}`;
+const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/latest/gesture_recognizer.task";
+
+function setStatus(msg, good=false) { $("status").innerHTML = `<span class="dot ${good?"on":""}"></span>${msg}`; }
+function toast(msg) { const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast.id); toast.id=setTimeout(()=>t.classList.remove("on"),1800); }
+
+/* ---------- demo reels ---------- */
+const colors = ["#1b3a5c","#3b2a5c","#1f4d3f","#5c3a2a","#2a4a5c","#5c2a4a"];
+$("reels").innerHTML = colors.map((c,i)=>`<div class="reel" style="background:${c}">Reel ${i+1}<br>🎬</div>`).join("");
+
+/* ---------- demo call ---------- */
+function setCall(state) {
+  callState = state;
+  const el = $("call");
+  el.className = "call " + (state==="idle"?"":state);
+  clearInterval(callTimer);
+  const s = $("callState"), h = $("callHint");
+  if (state==="ringing") { s.textContent="Incoming call…"; h.textContent="Show 👍 to answer or 👎 to cut."; navigator.vibrate?.([300,200,300]); }
+  else if (state==="connected") {
+    callStart = Date.now(); h.textContent="Show 👎 to cut the call.";
+    const tick = () => { const sec=Math.floor((Date.now()-callStart)/1000); s.textContent=`On call ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`; };
+    tick(); callTimer = setInterval(tick,1000);
+  }
+  else if (state==="ended") { s.textContent="Call ended"; h.textContent=""; setTimeout(()=>{ if(callState==="ended") setCall("idle"); },2000); }
+  else { s.textContent="No call"; h.textContent="Press the button, then show 👍 to answer or 👎 to cut."; }
 }
+$("ringBtn").onclick = () => setCall("ringing");
+
+/* ---------- actions ---------- */
+function snapshot() {
+  const w = video.videoWidth || 640, h = video.videoHeight || 480;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.translate(w,0); g.scale(-1,1);
+  g.drawImage(video,0,0,w,h);
+  g.drawImage(canvas,0,0,w,h);
+  const a = document.createElement("a");
+  a.download = `air-gesture-${Date.now()}.png`;
+  a.href = c.toDataURL("image/png");
+  a.click();
+  const f = $("flash"); f.classList.add("on"); setTimeout(()=>f.classList.remove("on"),80);
+}
+function perform(action) {
+  if (action==="ANSWER_CALL") {
+    if (callState==="ringing") { setCall("connected"); return "Answered call"; }
+    return "Thumb up (no call ringing)";
+  }
+  if (action==="END_CALL") {
+    if (callState==="ringing" || callState==="connected") { setCall("ended"); return "Call cut"; }
+    return "Thumb down (no call)";
+  }
+  if (action==="SCROLL_UP") {
+    const r=$("reels"); r.scrollBy({top:r.clientHeight, behavior:"smooth"});
+    if (r.scrollTop + r.clientHeight >= r.scrollHeight - 5) r.scrollTo({top:0, behavior:"smooth"});
+    return "Scrolled reels up";
+  }
+  if (action==="SCREENSHOT") { snapshot(); return "Screenshot saved"; }
+}
+function emit(action) { const msg = perform(action); $("action").textContent = msg; toast(msg); }
+
+/* ---------- gesture tracker ---------- */
+const T = { holdThumb:600, holdFist:700, swipeWindow:500, swipeDist:0.18, cooldown:1200 };
+let label=null, since=0, fired=false, lastScroll=0, trail=[];
+function track(newLabel, wristY, now) {
+  if (newLabel !== label) { label=newLabel; since=now; fired=false; trail=[]; }
+  const held = now - since;
+  if (newLabel==="Thumb_Up" && !fired && held>=T.holdThumb) { fired=true; emit("ANSWER_CALL"); }
+  else if (newLabel==="Thumb_Down" && !fired && held>=T.holdThumb) { fired=true; emit("END_CALL"); }
+  else if (newLabel==="Closed_Fist" && !fired && held>=T.holdFist) { fired=true; emit("SCREENSHOT"); }
+  else if (newLabel==="Open_Palm" && wristY!=null) {
+    trail.push([now,wristY]);
+    while (trail.length && now-trail[0][0] > T.swipeWindow) trail.shift();
+    if (trail.length>=4 && now-lastScroll>T.cooldown && trail[0][1]-wristY > T.swipeDist) {
+      lastScroll=now; trail=[]; emit("SCROLL_UP");
+    }
+  }
+}
+
+/* ---------- detection loop ---------- */
+const NAMES = { Thumb_Up:"👍 THUMB UP", Thumb_Down:"👎 THUMB DOWN", Open_Palm:"✋ OPEN PALM", Closed_Fist:"✊ FIST" };
 function resizeCanvas() {
-  const w = video.videoWidth || 640;
-  const h = video.videoHeight || 480;
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
+  const w=video.videoWidth||640, h=video.videoHeight||480;
+  if (canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
 }
-function isFingerExtended(lm, tip, pip) {
-  // In the camera image, an extended finger usually has its tip farther
-  // from the wrist than its PIP joint. This is more tolerant of rotation
-  // than comparing screen Y coordinates alone.
-  const wrist = lm[0];
-  const tipDist = Math.hypot(lm[tip].x-wrist.x, lm[tip].y-wrist.y);
-  const pipDist = Math.hypot(lm[pip].x-wrist.x, lm[pip].y-wrist.y);
-  return tipDist > pipDist * 1.12;
-}
-function classify(lm) {
-  const fingers = [
-    isFingerExtended(lm, 8, 6),
-    isFingerExtended(lm, 12, 10),
-    isFingerExtended(lm, 16, 14),
-    isFingerExtended(lm, 20, 18)
-  ];
-  const count = fingers.filter(Boolean).length;
-  let gesture = "PARTIAL / UNKNOWN";
-  if (count >= 3) gesture = "OPEN PALM";
-  else if (count <= 1) gesture = "FIST";
-  return { count, gesture };
-}
-function drawHands(result) {
-  resizeCanvas();
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const hands = result.landmarks || [];
-  const handedness = result.handedness || [];
-  document.getElementById("hands").textContent = hands.length;
-  if (!hands.length) {
-    document.getElementById("gesture").textContent = "No hand";
-    document.getElementById("handedness").textContent = "--";
-    document.getElementById("fingers").textContent = "0 / 4";
-    return;
-  }
-  const drawing = new DrawingUtils(ctx);
-  const connections = HandLandmarker.HAND_CONNECTIONS;
-  hands.forEach((lm, i) => {
-    drawing.drawConnectors(lm, connections, { color: "#57d7ff", lineWidth: 3 });
-    drawing.drawLandmarks(lm, { color: "#50e3a4", lineWidth: 1, radius: 4 });
-    const result = classify(lm);
-    const category = handedness[i]?.[0]?.categoryName || "Unknown";
-    document.getElementById("gesture").textContent = result.gesture;
-    document.getElementById("handedness").textContent = category;
-    document.getElementById("fingers").textContent = `${result.count} / 4`;
-  });
-}
-function predict() {
+function loop() {
   if (!running) return;
-  if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-    lastVideoTime = video.currentTime;
-    const result = handLandmarker.detectForVideo(video, performance.now());
-    drawHands(result);
+  if (video.readyState>=2 && video.currentTime!==lastTime) {
+    lastTime = video.currentTime;
+    const res = recognizer.recognizeForVideo(video, performance.now());
+    resizeCanvas(); ctx.clearRect(0,0,canvas.width,canvas.height);
+    const lm = res.landmarks?.[0];
+    const top = res.gestures?.[0]?.[0];
+    const name = top && top.score>=0.6 ? top.categoryName : null;
+    if (lm) {
+      const d = new DrawingUtils(ctx);
+      d.drawConnectors(lm, GestureRecognizer.HAND_CONNECTIONS, {color:"#57d7ff", lineWidth:3});
+      d.drawLandmarks(lm, {color:"#50e3a4", lineWidth:1, radius:4});
+    }
+    $("gesture").textContent = lm ? (NAMES[name] || "OTHER") : "No hand";
+    track(name, lm ? lm[0].y : null, performance.now());
   }
-  rafId = requestAnimationFrame(predict);
+  rafId = requestAnimationFrame(loop);
 }
+
 async function loadModel() {
-  if (handLandmarker) return;
-  setStatus("Loading MediaPipe and hand model...");
-  const vision = await FilesetResolver.forVisionTasks(
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-  );
-  const options = {
-    baseOptions: {
-      modelAssetPath: "./hand_landmarker.task",
-      delegate: "CPU"
-    },
-    runningMode: "VIDEO",
-    numHands: 2,
-    minHandDetectionConfidence: 0.55,
-    minHandPresenceConfidence: 0.55,
-    minTrackingConfidence: 0.5
-  };
-  try {
-    handLandmarker = await HandLandmarker.createFromOptions(vision, options);
-  } catch (localError) {
-    if (!modelBytes) throw new Error("Could not find hand_landmarker.task beside this HTML file. Use 'Choose .task model' and select the model you downloaded.");
-    handLandmarker = await HandLandmarker.createFromOptions(vision, {
-      ...options,
-      baseOptions: { modelAssetBuffer: modelBytes, delegate: "CPU" }
-    });
+  if (recognizer) return;
+  setStatus("Loading AI model…");
+  const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const base = { runningMode:"VIDEO", numHands:1, minHandDetectionConfidence:0.5, minHandPresenceConfidence:0.5, minTrackingConfidence:0.5 };
+  const sources = [];
+  if (modelBytes) sources.push({ modelAssetBuffer: modelBytes });
+  sources.push({ modelAssetPath: "./gesture_recognizer.task" }, { modelAssetPath: MODEL_URL });
+  let lastErr;
+  for (const src of sources) {
+    try { recognizer = await GestureRecognizer.createFromOptions(vision, { ...base, baseOptions:{ ...src, delegate:"CPU" } }); return; }
+    catch (e) { lastErr = e; }
   }
+  throw new Error("Could not load gesture_recognizer.task. Download it, then use 'Choose .task model'. (" + (lastErr?.message||"") + ")");
 }
 async function start() {
-  startBtn.disabled = true;
+  $("startBtn").disabled = true;
   try {
     await loadModel();
-    setStatus("AI model loaded. Requesting camera permission...");
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }
-    });
-    video.srcObject = stream;
-    await video.play();
-    placeholder.style.display = "none";
-    running = true;
-    stopBtn.disabled = false;
-    setStatus("Camera and AI are running. Show your hand.", true);
-    predict();
-  } catch (err) {
-    console.error(err);
-    setStatus(err.message || "Could not start. Check camera permission and model file.");
-    startBtn.disabled = false;
-  }
+    setStatus("Requesting camera…");
+    stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:"user", width:{ideal:640}, height:{ideal:480} } });
+    video.srcObject = stream; await video.play();
+    $("placeholder").style.display = "none";
+    running = true; $("stopBtn").disabled = false;
+    setStatus("Running. Show 👍 👎 ✋ ✊ to your camera.", true);
+    loop();
+  } catch (e) { console.error(e); setStatus(e.message || "Could not start."); $("startBtn").disabled = false; }
 }
 function stop() {
-  running = false;
-  cancelAnimationFrame(rafId);
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null;
-  video.srcObject = null;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  placeholder.style.display = "grid";
-  stopBtn.disabled = true;
-  startBtn.disabled = false;
-  document.getElementById("gesture").textContent = "No hand";
-  document.getElementById("hands").textContent = "0";
-  document.getElementById("handedness").textContent = "--";
-  document.getElementById("fingers").textContent = "0 / 4";
-  setStatus("Camera stopped.");
+  running = false; cancelAnimationFrame(rafId);
+  stream?.getTracks().forEach(t=>t.stop()); stream=null; video.srcObject=null;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  $("placeholder").style.display="grid"; $("stopBtn").disabled=true; $("startBtn").disabled=false;
+  $("gesture").textContent="No hand"; setStatus("Stopped.");
 }
-document.getElementById("modelPicker").addEventListener("change", async e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  modelBytes = new Uint8Array(await file.arrayBuffer());
-  if (handLandmarker) { handLandmarker.close(); handLandmarker = null; }
-  setStatus(`Model selected: ${file.name}. Tap Start camera & AI.`);
+$("modelPicker").addEventListener("change", async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  modelBytes = new Uint8Array(await f.arrayBuffer());
+  recognizer?.close(); recognizer = null;
+  setStatus(`Model selected: ${f.name}. Tap Start.`);
 });
-startBtn.addEventListener("click", start);
-stopBtn.addEventListener("click", stop);
-
-if (!navigator.mediaDevices?.getUserMedia) {
-  setStatus("Camera needs a secure page. Open this app using http://localhost or HTTPS, not file://.");
-}
+$("startBtn").onclick = start; $("stopBtn").onclick = stop;
+if (!navigator.mediaDevices?.getUserMedia) setStatus("Camera needs HTTPS or http://localhost, not file://.");
 </script>
 </body>
 </html>

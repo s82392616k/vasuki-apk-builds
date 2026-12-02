@@ -1,4 +1,4 @@
-package com.vasuki.open;
+package com.vasuki.airgestures;
 
 import android.app.Activity;
 import android.app.DownloadManager;
@@ -33,10 +33,10 @@ public class MainActivity extends Activity {
   private static final int REQ_CAM = 1002;
   private static final int REQ_PERM = 1003;
   private static final boolean CAM = true;
-  private static final boolean MIC = false;
+  private static final boolean MIC = true;
   private static final boolean FILES = true;
   private static final boolean LOC = false;
-  private static final boolean NOTIF = false;
+  private static final boolean NOTIF = true;
 
   private WebView web;
   private ValueCallback<Uri[]> fileCb;
